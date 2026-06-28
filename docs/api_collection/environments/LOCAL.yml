@@ -1,0 +1,12 @@
+name: LOCAL
+variables:
+  - name: base_url
+    value: http://127.0.0.1:3000/auth
+  - name: username
+    value: testusername
+  - name: password
+    value: "12345678"
+  - name: access_token
+    value: <jwt-access-token>
+  - name: refresh_token
+    value: <jwt-refresh-token>

@@ -1,0 +1,28 @@
+opencollection: 1.0.0
+
+info:
+  name: JWT Auth Engine - API Collection
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+docs:
+  content: |-
+    > Update the ENV variable `{{base_url}}` to play with API collection.
+    >
+    > Current value: `http://127.0.0.1:3000/auth` | Refer to [documentation](https://github.com/abhiskush/jwt_auth_engine#mounting-the-engine) for more information.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+module JwtAuthEngine
+  module AuthModelConcern
+    extend ActiveSupport::Concern
+
+    included do
+      has_secure_password JwtAuthEngine.password_field
+
+      validates JwtAuthEngine.identifier_field, presence: true, uniqueness: { case_sensitive: false }
+      validates JwtAuthEngine.password_field, length: { minimum: 8 }, allow_nil: true
+
+      # Generated default normalization for the configured identifier field.
+      # You can customize or remove this callback to match your identifier semantics.
+      before_validation :normalize_identifier
+    end
+
+    private
+
+    def normalize_identifier
+      field = JwtAuthEngine.identifier_field
+      reader = field.to_sym
+      writer = :"#{field}="
+      return unless respond_to?(reader) && respond_to?(writer)
+
+      value = public_send(reader)
+      return unless value.is_a?(String)
+
+      public_send(writer, value.strip.downcase)
+    end
+  end
+end

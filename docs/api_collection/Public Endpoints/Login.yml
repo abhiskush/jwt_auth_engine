@@ -1,0 +1,91 @@
+info:
+  name: Login
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url}}/login"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{username}}",
+        "userpin": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if(res.status === 200) {
+          let body = res.getBody();
+          let access_token = body.data.access_token;
+          let refresh_token = body.data.refresh_token;
+          bru.setEnvVar("access_token", access_token);
+          bru.setEnvVar("refresh_token", refresh_token);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: "{{base_url}}/login"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "{{username}}",
+            "userpin": "{{password}}"
+          }
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-frame-options
+          value: SAMEORIGIN
+        - name: x-xss-protection
+          value: "0"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: referrer-policy
+          value: strict-origin-when-cross-origin
+        - name: content-type
+          value: application/json; charset=utf-8
+        - name: etag
+          value: W/"27b6b5ee76080176a7cb556621f70545"
+        - name: cache-control
+          value: max-age=0, private, must-revalidate
+        - name: x-request-id
+          value: 729691d0-b623-4640-a238-c01a1a0260e2
+        - name: x-runtime
+          value: "1.689914"
+        - name: vary
+          value: Origin
+        - name: content-length
+          value: "496"
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "data": {
+              "message": "Login successful.",
+              "user_auth": {
+                "id": 22,
+                "username": "testusername"
+              },
+              "access_token": "<jwt-access-token>",
+              "refresh_token": "<jwt-refresh-token>"
+            }
+          }
+
+docs: "> Authenticate and returns new access and refresh tokens"

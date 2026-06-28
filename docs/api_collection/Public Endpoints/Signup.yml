@@ -1,0 +1,91 @@
+info:
+  name: Signup
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/signup"
+  body:
+    type: json
+    data: |-
+      {
+        "username": "{{username}}",
+        "userpin": "{{password}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if(res.status === 201) {
+          let body = res.getBody();
+          let access_token = body.data.access_token;
+          let refresh_token = body.data.refresh_token;
+          bru.setEnvVar("access_token", access_token);
+          bru.setEnvVar("refresh_token", refresh_token);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: "{{base_url}}/signup"
+      method: POST
+      body:
+        type: json
+        data: |-
+          {
+            "username": "{{username}}",
+            "userpin": "{{password}}"
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: x-frame-options
+          value: SAMEORIGIN
+        - name: x-xss-protection
+          value: "0"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: referrer-policy
+          value: strict-origin-when-cross-origin
+        - name: content-type
+          value: application/json; charset=utf-8
+        - name: etag
+          value: W/"9d3ca579df8a9a3138c4c4aa308e5046"
+        - name: cache-control
+          value: max-age=0, private, must-revalidate
+        - name: x-request-id
+          value: b9e0e89e-0e17-4fb3-a842-55dd055c87d4
+        - name: x-runtime
+          value: "1.703819"
+        - name: vary
+          value: Origin
+        - name: content-length
+          value: "497"
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "data": {
+              "message": "Signup successful.",
+              "user_auth": {
+                "id": 22,
+                "username": "testusername"
+              },
+              "access_token": "<jwt-access-token>",
+              "refresh_token": "<jwt-refresh-token>"
+            }
+          }
+
+docs: "> Register a new account and returns new access and refresh tokens"

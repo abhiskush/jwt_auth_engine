@@ -1,0 +1,53 @@
+info:
+  name: Logout
+  type: http
+  seq: 1
+
+http:
+  method: DELETE
+  url: "{{base_url}}/logout"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: "{{base_url}}/logout"
+      method: DELETE
+      headers:
+        - name: Authorization
+          value: Bearer {{access_token}}
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: x-frame-options
+          value: SAMEORIGIN
+        - name: x-xss-protection
+          value: "0"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: referrer-policy
+          value: strict-origin-when-cross-origin
+        - name: cache-control
+          value: no-cache
+        - name: x-request-id
+          value: 90de430f-99f0-4fea-a899-d66810be7d2e
+        - name: x-runtime
+          value: "0.005891"
+        - name: vary
+          value: Origin
+      body:
+        type: text
+        data: ""
+
+docs: "> Stateless logout (client discards tokens)"

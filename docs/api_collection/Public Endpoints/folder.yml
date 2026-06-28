@@ -1,0 +1,11 @@
+info:
+  name: Public Endpoints
+  type: folder
+  seq: 1
+
+request:
+  auth: inherit
+
+docs:
+  content: "> Public endpoints do not require authentication."
+  type: text/markdown

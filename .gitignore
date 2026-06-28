@@ -1,0 +1,26 @@
+/.bundle/
+/.yardoc
+/_yardoc/
+/coverage/
+/doc/
+/pkg/
+/spec/reports/
+/tmp/
+
+# rspec failure tracking
+.rspec_status
+
+# macOS metadata
+.DS_Store
+
+# editor tooling
+.idea/
+.ruby-lsp/
+
+# logs
+/log/
+*.log
+
+# dependencies lockfile (library gem)
+Gemfile.lock
+

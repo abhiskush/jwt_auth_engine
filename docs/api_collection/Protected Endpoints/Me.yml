@@ -1,0 +1,68 @@
+info:
+  name: Me
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url}}/me"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: "{{base_url}}/me"
+      method: GET
+      headers:
+        - name: Authorization
+          value: Bearer {{access_token}}
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-frame-options
+          value: SAMEORIGIN
+        - name: x-xss-protection
+          value: "0"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: referrer-policy
+          value: strict-origin-when-cross-origin
+        - name: content-type
+          value: application/json; charset=utf-8
+        - name: etag
+          value: W/"8adccb6844ab38524db7da6449301e09"
+        - name: cache-control
+          value: max-age=0, private, must-revalidate
+        - name: x-request-id
+          value: b809ec3e-1a66-4a7d-8a28-9f4ef3d1e674
+        - name: x-runtime
+          value: "0.011724"
+        - name: vary
+          value: Origin
+        - name: content-length
+          value: "73"
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "data": {
+              "user_auth": {
+                "id": 22,
+                "username": "testusername"
+              }
+            }
+          }
+
+docs: "> Retrieve profile for authenticated user"

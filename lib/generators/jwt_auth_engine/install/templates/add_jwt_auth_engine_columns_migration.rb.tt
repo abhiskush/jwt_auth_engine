@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+class <%= @migration_class_name %> < ActiveRecord::Migration[<%= @migration_version %>]
+  def change
+    create_table :<%= @auth_model_table %>, if_not_exists: true, &:timestamps
+
+    add_column :<%= @auth_model_table %>, :<%= @identifier_field %>, :string, if_not_exists: true
+    add_column :<%= @auth_model_table %>, :<%= @password_digest_field %>, :string, if_not_exists: true
+    add_index :<%= @auth_model_table %>, :<%= @identifier_field %>, unique: true, if_not_exists: true
+  end
+end

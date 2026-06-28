@@ -1,0 +1,65 @@
+info:
+  name: Authenticated Ping
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/authenticated_ping"
+  headers:
+    - name: Authorization
+      value: Bearer {{access_token}}
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: "{{base_url}}/authenticated_ping"
+      method: GET
+      headers:
+        - name: Authorization
+          value: Bearer {{access_token}}
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-frame-options
+          value: SAMEORIGIN
+        - name: x-xss-protection
+          value: "0"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: referrer-policy
+          value: strict-origin-when-cross-origin
+        - name: content-type
+          value: application/json; charset=utf-8
+        - name: etag
+          value: W/"4a66ad9d8bd4b1cf9afdc8a7581d5165"
+        - name: cache-control
+          value: max-age=0, private, must-revalidate
+        - name: x-request-id
+          value: a095db10-6b8b-4d9e-b24a-1c3ce8813a5b
+        - name: x-runtime
+          value: "0.005867"
+        - name: vary
+          value: Origin
+        - name: content-length
+          value: "86"
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "data": {
+              "message": "pong! Hello testusername, you are authenticated."
+            }
+          }
+
+docs: "> This is an authenticated health check endpoint - returns `pong!` with greeting to user"

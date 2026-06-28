@@ -1,0 +1,59 @@
+info:
+  name: Ping
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/ping"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: example
+    request:
+      url: "{{base_url}}/ping"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: x-frame-options
+          value: SAMEORIGIN
+        - name: x-xss-protection
+          value: "0"
+        - name: x-content-type-options
+          value: nosniff
+        - name: x-permitted-cross-domain-policies
+          value: none
+        - name: referrer-policy
+          value: strict-origin-when-cross-origin
+        - name: content-type
+          value: application/json; charset=utf-8
+        - name: etag
+          value: W/"2e574dc9ce0593fbfbe3d6de5b27ca02"
+        - name: cache-control
+          value: max-age=0, private, must-revalidate
+        - name: x-request-id
+          value: 8c14c700-0909-4ba1-98c1-1ba92b63da2f
+        - name: x-runtime
+          value: "0.013103"
+        - name: vary
+          value: Origin
+        - name: content-length
+          value: "43"
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "data": {
+              "message": "pong!"
+            }
+          }
+
+docs: "> This is a health check endpoint — returns `pong!`"

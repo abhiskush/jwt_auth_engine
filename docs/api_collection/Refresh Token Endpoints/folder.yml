@@ -1,0 +1,11 @@
+info:
+  name: Refresh Token Endpoints
+  type: folder
+  seq: 3
+
+request:
+  auth: inherit
+
+docs:
+  content: "> Refresh token endpoints require a valid refresh token in the `Authorization` header."
+  type: text/markdown

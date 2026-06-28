@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint (Ruby 3.2)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1.203.0
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Run RuboCop
+        run: bundle exec rubocop -f simple
+
+  test-boundary:
+    name: Ruby ${{ matrix.ruby }} / ${{ matrix.appraisal }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby: '3.0'
+            appraisal: rails-6.1-min
+          - ruby: '3.0'
+            appraisal: rails-6.1-max
+          - ruby: '3.0'
+            appraisal: rails-7.0-min
+          - ruby: '3.0'
+            appraisal: rails-7.0-max
+          - ruby: '3.0'
+            appraisal: rails-7.1-min
+          - ruby: '3.0'
+            appraisal: rails-7.1-max
+          - ruby: '3.1'
+            appraisal: rails-7.2-min
+          - ruby: '3.1'
+            appraisal: rails-7.2-max
+          - ruby: '3.2'
+            appraisal: rails-8.0-min
+          - ruby: '3.2'
+            appraisal: rails-8.0-max
+          - ruby: '3.2'
+            appraisal: rails-8.1-min
+          - ruby: '3.2'
+            appraisal: rails-8.1-max
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1.203.0
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+
+      - name: Install appraisal dependencies
+        run: bundle exec appraisal "${{ matrix.appraisal }}" bundle install
+
+      - name: Run specs
+        run: bundle exec appraisal "${{ matrix.appraisal }}" rspec

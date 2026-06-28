@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+set -euo pipefail
+IFS=$'\n\t'
+
+APPRAISALS=(
+  rails-6.1-min
+  rails-6.1-max
+  rails-7.0-min
+  rails-7.0-max
+  rails-7.1-min
+  rails-7.1-max
+  rails-7.2-min
+  rails-7.2-max
+  rails-8.0-min
+  rails-8.0-max
+  rails-8.1-min
+  rails-8.1-max
+)
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  bin/appraisal_rvm list
+  bin/appraisal_rvm bootstrap <appraisal>
+  bin/appraisal_rvm bootstrap-all
+  bin/appraisal_rvm run <appraisal> [command...]
+  bin/appraisal_rvm run-all [command...]
+
+Examples:
+  bin/appraisal_rvm bootstrap rails-7.2-max
+  bin/appraisal_rvm run rails-7.2-max bundle exec rspec
+  bin/appraisal_rvm run rails-8.1-max
+USAGE
+}
+
+require_rvm() {
+  if ! command -v rvm >/dev/null 2>&1; then
+    echo 'Error: rvm is required but was not found in PATH.' >&2
+    exit 1
+  fi
+}
+
+ruby_for_appraisal() {
+  case "$1" in
+    rails-6.1-min|rails-6.1-max|rails-7.0-min|rails-7.0-max|rails-7.1-min|rails-7.1-max)
+      echo '3.0.5'
+      ;;
+    rails-7.2-min|rails-7.2-max)
+      echo '3.1.4'
+      ;;
+    rails-8.0-min|rails-8.0-max|rails-8.1-min|rails-8.1-max)
+      echo '3.2.6'
+      ;;
+    *)
+      echo "Error: unknown appraisal '$1'." >&2
+      exit 1
+      ;;
+  esac
+}
+
+gemset_for_appraisal() {
+  echo "jwt_auth_engine_${1//-/_}"
+}
+
+ensure_ruby_installed() {
+  local ruby_version="$1"
+  if ! rvm "$ruby_version" do ruby -v >/dev/null 2>&1; then
+    echo "Installing Ruby $ruby_version via RVM..."
+    rvm install "$ruby_version"
+  fi
+}
+
+bootstrap_appraisal() {
+  local appraisal="$1"
+  local ruby_version
+  local gemset_name
+
+  ruby_version="$(ruby_for_appraisal "$appraisal")"
+  gemset_name="$(gemset_for_appraisal "$appraisal")"
+
+  ensure_ruby_installed "$ruby_version"
+
+  echo "Bootstrapping $appraisal with Ruby $ruby_version and gemset $gemset_name"
+  rvm "${ruby_version}@${gemset_name}" --create do bundle install
+  rvm "${ruby_version}@${gemset_name}" do \
+    bundle exec appraisal "$appraisal" bundle install
+}
+
+run_appraisal() {
+  local appraisal="$1"
+  shift
+
+  local ruby_version
+  local gemset_name
+  ruby_version="$(ruby_for_appraisal "$appraisal")"
+  gemset_name="$(gemset_for_appraisal "$appraisal")"
+
+  # bootstrap_appraisal "$appraisal"
+
+  if [[ $# -eq 0 ]]; then
+    set -- bundle exec appraisal "$appraisal" rspec
+  fi
+
+  echo "Running in ${ruby_version}@${gemset_name}: $*"
+  rvm "${ruby_version}@${gemset_name}" do "$@"
+}
+
+main() {
+  require_rvm
+
+  local command="${1:-}"
+  case "$command" in
+    list)
+      printf '%s\n' "${APPRAISALS[@]}"
+      ;;
+    bootstrap)
+      if [[ $# -ne 2 ]]; then
+        usage
+        exit 1
+      fi
+      bootstrap_appraisal "$2"
+      ;;
+    bootstrap-all)
+      local appraisal
+      for appraisal in "${APPRAISALS[@]}"; do
+        bootstrap_appraisal "$appraisal"
+      done
+      ;;
+    run)
+      if [[ $# -lt 2 ]]; then
+        usage
+        exit 1
+      fi
+      local appraisal="$2"
+      shift 2
+      run_appraisal "$appraisal" "$@"
+      ;;
+    run-all)
+      shift
+      local appraisal
+      for appraisal in "${APPRAISALS[@]}"; do
+        run_appraisal "$appraisal" "$@"
+      done
+      ;;
+    *)
+      usage
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"

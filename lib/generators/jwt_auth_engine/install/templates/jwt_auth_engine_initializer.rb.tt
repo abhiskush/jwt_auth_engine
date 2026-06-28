@@ -1,0 +1,22 @@
+# frozen_string_literal: true
+
+JwtAuthEngine.configure do |config|
+  # Use your host application's auth model (e.g. User, Account, Admin::User)
+  config.auth_model = '<%= @auth_model %>'
+
+  # Field used by login/signup lookup. Most apps should keep :email.
+  config.identifier_field = :<%= @identifier_field %>
+
+  # Base password attribute used by has_secure_password.
+  # Digest column is derived as "#{password_field}_digest".
+  config.password_field = :<%= @password_field %>
+
+  # Required: set a secure secret key from your host app configuration.
+  # Example:
+  #   config.jwt_secret_key = Rails.application.credentials.dig(:jwt_auth_engine, :secret_key)
+  config.jwt_secret_key = nil
+
+  # Token expiry windows.
+  config.access_token_expiry = 8.hours
+  config.refresh_token_expiry = 7.days
+end
